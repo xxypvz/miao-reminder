@@ -1,5 +1,5 @@
 /* 喵提醒 Service Worker：只做离线壳缓存，不做推送。 */
-var CACHE = "miao-v2-1";
+var CACHE = "miao-v2-2";
 var ASSETS = [
   "./",
   "./index.html",
@@ -25,6 +25,18 @@ self.addEventListener("activate", function (e) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () {
       return self.clients.claim();
+    })
+  );
+});
+
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if ("focus" in list[i]) return list[i].focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow("./");
     })
   );
 });

@@ -1320,8 +1320,18 @@
   }
   function nativeNotify(t,msg,label){
     if(!notifSupported() || Notification.permission!=="granted") return;
+    var ntitle="喵提醒 · "+label;
+    var nopt={body:t.name+"："+msg, tag:"miao-"+t.id+"-"+label, renotify:true, icon:"icons/icon-192.png", badge:"icons/icon-192.png", vibrate:[120,60,120]};
+    /* 安卓 Chrome 不支持 new Notification()，必须走 Service Worker 的 showNotification */
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){
+      navigator.serviceWorker.getRegistration().then(function(reg){
+        if(reg && reg.showNotification){ reg.showNotification(ntitle,nopt); }
+        else { try{ new Notification(ntitle,nopt); }catch(e){} }
+      }).catch(function(){ try{ new Notification(ntitle,nopt); }catch(e){} });
+      return;
+    }
     try{
-      var n=new Notification("喵提醒 · "+label, {body:t.name+"："+msg, tag:"miao-"+t.id+"-"+label, renotify:true, icon:"icons/icon-192.png", badge:"icons/icon-192.png"});
+      var n=new Notification(ntitle, nopt);
       n.onclick=function(){ window.focus(); n.close(); };
     }catch(e){}
   }
